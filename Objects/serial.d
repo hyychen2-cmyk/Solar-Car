@@ -1,4 +1,4 @@
-.\objects\serial.o: MotorTest\Serial.c
+.\objects\serial.o: Serial\Serial.c
 .\objects\serial.o: .\Start\stm32f10x.h
 .\objects\serial.o: .\Start\core_cm3.h
 .\objects\serial.o: D:\Keil5\ARM\ARM_Compiler_5.06u7\Bin\..\include\stdint.h
@@ -28,4 +28,4 @@
 .\objects\serial.o: .\Library\stm32f10x_usart.h
 .\objects\serial.o: .\Library\stm32f10x_wwdg.h
 .\objects\serial.o: .\Library\misc.h
-.\objects\serial.o: MotorTest\Serial.h
+.\objects\serial.o: Serial\Serial.h

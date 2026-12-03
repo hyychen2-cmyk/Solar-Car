@@ -34,5 +34,5 @@
 .\objects\main.o: .\Hardware\Key.h
 .\objects\main.o: .\Hardware\Motor.h
 .\objects\main.o: .\Hardware\LED.h
-.\objects\main.o: .\MotorTest\Serial.h
+.\objects\main.o: .\Serial\Serial.h
 .\objects\main.o: .\Hardware\RC522.h

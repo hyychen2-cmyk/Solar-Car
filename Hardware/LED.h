@@ -4,7 +4,7 @@
 #include "stm32f10x.h"
 
 #define GPIO_Port_LED GPIOB
-#define GPIO_Pin_LED GPIO_Pin_14
+#define GPIO_Pin_LED GPIO_Pin_13
 
 void LED_Init(void);
 void LED_On(void);

@@ -340,7 +340,7 @@
               <MiscControls>--no-multibyte-chars</MiscControls>
               <Define>USE_STDPERIPH_DRIVER</Define>
               <Undefine></Undefine>
-              <IncludePath>.\Start;.\User;.\Library;.\System;.\Hardware;.\MotorTest;.\Attitude Resolution;.\Mpu6050</IncludePath>
+              <IncludePath>.\Start;.\User;.\Library;.\System;.\Hardware;.\MotorTest;.\Attitude Resolution;.\Mpu6050;.\Serial</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -687,26 +687,6 @@
           </Files>
         </Group>
         <Group>
-          <GroupName>MoterTest</GroupName>
-          <Files>
-            <File>
-              <FileName>system_stm32f10x.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\MotorTest\system_stm32f10x.h</FilePath>
-            </File>
-            <File>
-              <FileName>Serial.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>.\MotorTest\Serial.c</FilePath>
-            </File>
-            <File>
-              <FileName>Serial.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>.\MotorTest\Serial.h</FilePath>
-            </File>
-          </Files>
-        </Group>
-        <Group>
           <GroupName>Attitude Resolution</GroupName>
           <Files>
             <File>
@@ -793,6 +773,36 @@
               <FileName>RC522.h</FileName>
               <FileType>5</FileType>
               <FilePath>.\Hardware\RC522.h</FilePath>
+            </File>
+            <File>
+              <FileName>DFPlayer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Hardware\DFPlayer.c</FilePath>
+            </File>
+            <File>
+              <FileName>DFPlayer.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Hardware\DFPlayer.h</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>Serial</GroupName>
+          <Files>
+            <File>
+              <FileName>Serial.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>.\Serial\Serial.c</FilePath>
+            </File>
+            <File>
+              <FileName>Serial.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Serial\Serial.h</FilePath>
+            </File>
+            <File>
+              <FileName>system_stm32f10x.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>.\Serial\system_stm32f10x.h</FilePath>
             </File>
           </Files>
         </Group>
