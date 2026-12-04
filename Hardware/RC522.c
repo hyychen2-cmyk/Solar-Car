@@ -284,8 +284,14 @@ static uint8_t MFRC522_ToCard(uint8_t command,
     return status;
 }
 
-/* 寻卡：reqMode = PICC_REQIDL 或 PICC_REQALL
- * 成功时 TagType[0..1] = ATQA（0x04 0x00 = M1 卡） */
+/**
+ * @brief 寻卡：reqMode = PICC_REQIDL 或 PICC_REQALL。
+ * @param reqMode 寻卡命令。
+ * @param TagType 输出 ATQA，至少 2 字节。
+ * @retval MI_OK 寻卡成功。
+ * @retval MI_ERR 无卡响应、通信错误或 ATQA 长度错误。
+ * @note 成功时 TagType[0..1] = ATQA（例如 M1 卡常见为 0x04 0x00）。
+ */
 uint8_t MFRC522_Request(uint8_t reqMode, uint8_t *TagType)
 {
     uint8_t  status;
@@ -304,7 +310,14 @@ uint8_t MFRC522_Request(uint8_t reqMode, uint8_t *TagType)
     return status;
 }
 
-/* 防冲突：成功时 serNum[0..3] = UID，serNum[4] = BCC */
+/**
+ * @brief 执行 Cascade Level 1 防冲突并校验 BCC。
+ * @param serNum 输出缓冲区，成功时
+ *               serNum[0..3] 为 4 字节 UID，serNum[4] 为 BCC。
+ * @retval MI_OK 防冲突和 BCC 校验成功。
+ * @retval MI_ERR 通信失败、响应长度错误或 BCC 错误。
+ * @note 当前版本只实现 4 字节 UID 所需的 Level 1。
+ */
 uint8_t MFRC522_Anticoll(uint8_t *serNum)
 {
     uint8_t  status;
@@ -321,6 +334,11 @@ uint8_t MFRC522_Anticoll(uint8_t *serNum)
 
     if (status == MI_OK)
     {
+        if (unLen != 0x28U)                  /* 4 字节 UID + 1 字节 BCC */
+        {
+            return MI_ERR;
+        }
+
         for (i = 0; i < 4; i++)
         {
             serNumCheck ^= serNum[i];
@@ -334,7 +352,13 @@ uint8_t MFRC522_Anticoll(uint8_t *serNum)
     return status;
 }
 
-/* 计算 CRC（用芯片内置 CRC 协处理器） */
+/**
+ * @brief 使用 MFRC522 内置 CRC 协处理器计算 CRC-A。
+ * @param pIndata 输入数据。
+ * @param len 输入字节数。
+ * @param pOutData 输出 CRC，低字节在前。
+ * @retval 无
+ */
 static void CalulateCRC(uint8_t *pIndata, uint8_t len, uint8_t *pOutData)
 {
     uint8_t i, n;
@@ -360,7 +384,13 @@ static void CalulateCRC(uint8_t *pIndata, uint8_t len, uint8_t *pOutData)
     pOutData[1] = Read_MFRC522(CRCResultRegH);
 }
 
-/* 选卡：成功返回 MI_OK，SAK 存到 RC522_SAK */
+/**
+ * @brief 选择 Cascade Level 1 已识别出的 4 字节 UID 卡片。
+ * @param serNum 防冲突得到的 5 字节数据：4 字节 UID + 1 字节 BCC。
+ * @retval MI_OK 选卡成功，SAK 保存到 RC522_SAK。
+ * @retval MI_ERR 通信失败或选卡响应错误。
+ * @note 当前版本只支持单层级、4 字节 UID。
+ */
 uint8_t MFRC522_SelectTag(uint8_t *serNum)
 {
     uint8_t  i;
@@ -393,7 +423,12 @@ uint8_t MFRC522_SelectTag(uint8_t *serNum)
     return status;
 }
 
-/* 让卡片休眠（必须调，否则无法判断“换卡”） */
+/**
+ * @brief 让卡片进入 HALT 状态。
+ * @param 无
+ * @retval 无
+ * @note 读取完成后应调用，否则同一张卡可能无法触发下一次“换卡”检测。
+ */
 void MFRC522_Halt(void)
 {
     uint32_t unLen;
@@ -499,21 +534,36 @@ uint8_t MFRC522_Write(uint8_t blockAddr, uint8_t *writeData)
  *                       便捷接口：一步读 UID
  * ================================================================ */
 
+/**
+ * @brief 一站式读取一张卡的 4 字节 UID。
+ * @param uid 输出缓冲区，至少包含 4 字节。
+ * @retval MI_OK 读取成功，uid[0..3] 为 UID。
+ * @retval MI_ERR 无卡响应、BCC 校验失败、SPI 通信失败或选卡失败。
+ * @note 读取流程：Request -> Anticoll -> SelectTag -> Halt。
+ *       当前版本只执行 Cascade Level 1，因此只支持 4 字节 UID。
+ *       HALT 用于结束本次通信，使卡片可以在后续扫描中重新响应。
+ */
 uint8_t RC522_ReadUID(uint8_t *uid)
 {
     uint8_t tagType[2];
-    uint8_t buf[9];          /* 0..3 = UID，4 = BCC */
+    uint8_t buf[5];          /* 0..3 = UID，4 = BCC */
+
+    if (uid == 0)
+    {
+        return MI_ERR;
+    }
 
     if (MFRC522_Request(PICC_REQIDL, tagType) != MI_OK)  return MI_ERR;
     if (MFRC522_Anticoll(buf) != MI_OK)                  return MI_ERR;
     if (MFRC522_SelectTag(buf) != MI_OK)                 return MI_ERR;
 
+    /* Level 1 防冲突返回的前 4 个字节就是完整 UID。 */
     uid[0] = buf[0];
     uid[1] = buf[1];
     uid[2] = buf[2];
     uid[3] = buf[3];
 
-    MFRC522_Halt();
+    MFRC522_Halt();  /* 结束本次通信，使卡片可以在后续扫描中重新响应 */
 
     return MI_OK;
 }

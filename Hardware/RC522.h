@@ -153,8 +153,14 @@ extern uint8_t RC522_SAK;       /* 最近一次选卡的 SAK（0x08=1K, 0x18=4K,
 /* 一站式初始化：GPIO + SPI1 + 软复位 + 配置时序 + 开天线 */
 void    RC522_Init(void);
 
-/* 一步读 UID：内部依次做 Request→Anticoll→SelectTag→Halt
- * 成功返回 MI_OK，uid[0..3] 为 4 字节 UID（至少传 4 字节缓冲） */
+/**
+ * @brief 读取一张卡的 4 字节 UID。
+ * @param uid 输出缓冲区，至少包含 4 字节。
+ * @retval MI_OK 读取成功，uid[0..3] 为 UID。
+ * @retval MI_ERR 无卡响应、SPI 通信、防冲突或选卡失败。
+ * @note 当前版本只支持 4 字节 UID，依次执行
+ *       Request -> Anticoll -> SelectTag -> Halt。
+ */
 uint8_t RC522_ReadUID(uint8_t *uid);
 
 /* 底层（一般不用直接调） */

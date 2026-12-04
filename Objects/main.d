@@ -32,7 +32,9 @@
 .\objects\main.o: .\Hardware\OLED.h
 .\objects\main.o: .\Hardware\OLED_Data.h
 .\objects\main.o: .\Hardware\Key.h
+.\objects\main.o: .\Hardware\UID_Storage.h
 .\objects\main.o: .\Hardware\Motor.h
 .\objects\main.o: .\Hardware\LED.h
 .\objects\main.o: .\Serial\Serial.h
 .\objects\main.o: .\Hardware\RC522.h
+.\objects\main.o: .\Hardware\DFPlayer.h

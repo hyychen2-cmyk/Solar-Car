@@ -1,0 +1,7 @@
+*** Using Compiler 'V5.06 update 7 (build 960)', folder: 'D:\Keil5\ARM\ARM_Compiler_5.06u7\Bin'
+Build target 'Target_1'
+compiling Key.c...
+linking...
+Program Size: Code=8976 RO-data=2620 RW-data=168 ZI-data=2672  
+".\Objects\project.axf" - 0 Error(s), 0 Warning(s).
+Build Time Elapsed:  00:00:01

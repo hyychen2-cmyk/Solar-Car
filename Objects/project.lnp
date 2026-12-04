@@ -30,6 +30,7 @@
 ".\objects\sys.o"
 ".\objects\kalmanfilter.o"
 ".\objects\key.o"
+".\objects\uid_storage.o"
 ".\objects\pwm.o"
 ".\objects\oled_data.o"
 ".\objects\oled.o"
